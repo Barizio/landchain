@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LandChain — Property Registry</title>
+<style>
+  :root{ --ink:#0f2740; --blue:#2c6fbb; --blue2:#1b4a82; --bg:#eef2f6; --card:#fff; --green:#1e8e5a; --red:#c0392b; --line:#d8e0e8; }
+  *{box-sizing:border-box} body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:linear-gradient(90deg,var(--blue2),var(--blue));color:#fff;padding:18px 28px;display:flex;align-items:center;justify-content:space-between}
+  header h1{font-size:20px;margin:0;letter-spacing:.3px} header .wallet{background:rgba(255,255,255,.18);padding:8px 14px;border-radius:8px;font-size:13px;font-family:monospace}
+  nav{display:flex;gap:8px;background:#fff;padding:10px 28px;border-bottom:1px solid var(--line)}
+  nav button{border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 16px;border-radius:8px;cursor:pointer;font-size:14px}
+  nav button.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+  main{max-width:920px;margin:24px auto;padding:0 20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+  .card h2{margin:0 0 4px;font-size:18px} .card p.sub{margin:0 0 18px;color:#5b6b7c;font-size:13px}
+  label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
+  input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .btn{margin-top:18px;background:var(--blue);color:#fff;border:none;padding:12px 20px;border-radius:8px;font-size:15px;cursor:pointer;font-weight:600}
+  .steps{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+  .step{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+  .badge{font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px}
+  .ok{background:#e3f6ec;color:var(--green)} .pending{background:#fdeaea;color:var(--red)}
+  .gate{margin-top:14px;padding:12px 16px;border-radius:10px;background:#f4f8fc;border:1px solid var(--line);font-size:14px}
+  table{width:100%;border-collapse:collapse;margin-top:6px} th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px}
+  th{background:#f4f8fc} td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:18px}
+  .kpi div{background:#f4f8fc;border:1px solid var(--line);border-radius:10px;padding:16px;text-align:center}
+  .kpi b{display:block;font-size:24px;color:var(--blue2)} .kpi span{font-size:12px;color:#5b6b7c}
+  .save{background:#e3f6ec;border:1px solid #b9e6cd;color:var(--green);padding:14px 18px;border-radius:10px;font-weight:700;text-align:center;font-size:16px}
+  footer{text-align:center;color:#8895a4;font-size:12px;padding:18px}
+</style>
+</head>
+<body>
+<header>
+  <h1>⛓ LandChain — Enhanced Property Registry</h1>
+  <div class="wallet">0x71C…3A9f (Registry)</div>
+</header>
+<nav>
+  <button class="active" onclick="show('register',this)">Register Parcel</button>
+  <button onclick="show('transfer',this)">Transfer &amp; Sign</button>
+  <button onclick="show('analytics',this)">Analytics</button>
+</nav>
+<main>
+  <!-- REGISTER -->
+  <section id="register" class="card">
+    <h2>Register a New Land Parcel</h2>
+    <p class="sub">Mints a unique ERC-721 title (NLT) and stores its IPFS document hash on-chain.</p>
+    <div class="row">
+      <div><label>Owner wallet address</label><input value="0x9Ab4…F21c" /></div>
+      <div><label>Geographic coordinates</label><input value="6.4541, 3.3947" /></div>
+    </div>
+    <div class="row">
+      <div><label>Certificate of Occupancy (IPFS CID)</label><input value="QmXoypizjW3WknFiJnKLwHCnL72vedxjQk" /></div>
+      <div><label>Owner biometric hash (SHA-256)</label><input value="0x8f3a…b7d1" /></div>
+    </div>
+    <button class="btn">Mint Title NFT</button>
+    <div class="gate">✔ Token #1 minted to owner. IPFS CID and biometric hash stored. Gas used: 235,532.</div>
+  </section>
+
+  <!-- TRANSFER -->
+  <section id="transfer" class="card" style="display:none">
+    <h2>Transfer Title #1 — Two-Gate Security</h2>
+    <p class="sub">A transfer needs a 3-of-3 quorum and a matching biometric hash before it can execute.</p>
+    <label>Gate 1 — Multi-signature quorum (3 of 3)</label>
+    <div class="steps">
+      <div class="step"><span>Seller — initiate &amp; sign</span><span class="badge ok">SIGNED</span></div>
+      <div class="step"><span>Buyer — sign</span><span class="badge ok">SIGNED</span></div>
+      <div class="step"><span>Registry — sign</span><span class="badge ok">SIGNED</span></div>
+    </div>
+    <div class="gate">Gate 2 — Biometric check: presented hash <b>matches</b> the recorded buyer hash ✔</div>
+    <button class="btn">Execute Transfer</button>
+    <div class="gate" style="background:#e3f6ec;border-color:#b9e6cd;color:#1e8e5a">✔ Title #1 transferred to buyer. Both gates passed. Gas used: 68,533.</div>
+  </section>
+
+  <!-- ANALYTICS -->
+  <section id="analytics" class="card" style="display:none">
+    <h2>Agency-Cost Analytics</h2>
+    <p class="sub">Measured on-chain cost versus traditional agent fees (₦50,000,000 property, 20 Gwei).</p>
+    <div class="kpi">
+      <div><b>228,719</b><span>Gas — full transfer</span></div>
+      <div><b>₦20,585</b><span>Blockchain cost</span></div>
+      <div><b>99.7%</b><span>Cost reduction</span></div>
+    </div>
+    <table>
+      <tr><th>Operation</th><th style="text-align:right">Gas</th><th style="text-align:right">Cost (₦)</th></tr>
+      <tr><td>Register parcel (mint)</td><td class="num">235,532</td><td class="num">21,198</td></tr>
+      <tr><td>Initiate transfer</td><td class="num">97,304</td><td class="num">8,757</td></tr>
+      <tr><td>Buyer sign</td><td class="num">30,395</td><td class="num">2,736</td></tr>
+      <tr><td>Registry sign</td><td class="num">32,487</td><td class="num">2,924</td></tr>
+      <tr><td>Execute transfer (Two-Gate)</td><td class="num">68,533</td><td class="num">6,168</td></tr>
+      <tr><td><b>Full transfer</b></td><td class="num"><b>228,719</b></td><td class="num"><b>20,585</b></td></tr>
+    </table>
+    <p style="margin:18px 0 8px;font-weight:600">Versus traditional agent fee</p>
+    <table>
+      <tr><th>Method</th><th style="text-align:right">Cost (₦)</th></tr>
+      <tr><td>Agent fee (15%)</td><td class="num">7,500,000</td></tr>
+      <tr><td>Agent fee (20%)</td><td class="num">10,000,000</td></tr>
+      <tr><td>LandChain transfer</td><td class="num">20,585</td></tr>
+    </table>
+    <div class="save" style="margin-top:18px">Saving vs 15% agent fee: ₦7,479,415 (99.73%)</div>
+  </section>
+</main>
+<footer>LandChain prototype · Solidity 0.8.18 · Ethereum Sepolia / Hardhat · ERC-721 + IPFS</footer>
+<script>
+  function show(id, btn){
+    ['register','transfer','analytics'].forEach(s=>document.getElementById(s).style.display='none');
+    document.getElementById(id).style.display='block';
+    document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+</script>
+</body>
+</html>
