@@ -66,4 +66,43 @@ describe("PropertyRegistry - Enhanced Land Registry", function () {
     await registry.connect(seller).initiateTransfer(1, buyer.address, buyerBio);
     await expect(registry.connect(attacker).registrySign(1)).to.be.reverted;
   });
+
+  // ERC-721 ships its own transfer functions. If they stayed open, an owner could
+  // move a title without either gate, so every path except executeTransfer must revert.
+  describe("standard ERC-721 transfers cannot bypass the Two-Gate model", function () {
+    beforeEach(async function () {
+      await registry.registerParcel(seller.address, geo, cid, sellerBio);
+    });
+
+    it("BLOCKS the owner calling transferFrom directly", async function () {
+      await expect(registry.connect(seller).transferFrom(seller.address, attacker.address, 1))
+        .to.be.revertedWith("Use the Two-Gate transfer");
+      expect(await registry.ownerOf(1)).to.equal(seller.address);
+    });
+
+    it("BLOCKS the owner calling both safeTransferFrom overloads", async function () {
+      await expect(registry.connect(seller)["safeTransferFrom(address,address,uint256)"](seller.address, attacker.address, 1))
+        .to.be.revertedWith("Use the Two-Gate transfer");
+      await expect(registry.connect(seller)["safeTransferFrom(address,address,uint256,bytes)"](seller.address, attacker.address, 1, "0x"))
+        .to.be.revertedWith("Use the Two-Gate transfer");
+      expect(await registry.ownerOf(1)).to.equal(seller.address);
+    });
+
+    it("BLOCKS granting approvals, so no operator can move a title either", async function () {
+      await expect(registry.connect(seller).approve(attacker.address, 1))
+        .to.be.revertedWith("Approvals disabled: use the Two-Gate transfer");
+      await expect(registry.connect(seller).setApprovalForAll(attacker.address, true))
+        .to.be.revertedWith("Approvals disabled: use the Two-Gate transfer");
+    });
+
+    it("BLOCKS executeTransfer after it has already completed (no replay)", async function () {
+      await registry.connect(seller).initiateTransfer(1, buyer.address, buyerBio);
+      await registry.connect(buyer).buyerSign(1);
+      await registry.connect(deployer).registrySign(1);
+      await registry.connect(buyer).executeTransfer(1, buyerBio);
+      await expect(registry.connect(attacker).executeTransfer(1, buyerBio))
+        .to.be.revertedWith("No active transfer");
+      expect(await registry.ownerOf(1)).to.equal(buyer.address);
+    });
+  });
 });

@@ -23,6 +23,11 @@ Its guarantees and honest limitations:
 **Holds up:**
 - No single party can move a title — `executeTransfer` requires
   `sellerSigned && buyerSigned && registrySigned`.
+- `executeTransfer` is the **only** way a title moves. The contract inherits
+  ERC-721, whose own `transferFrom` / `safeTransferFrom` would otherwise let an
+  owner skip both gates. `_beforeTokenTransfer` rejects every transfer except
+  minting and the gated path, and `approve` / `setApprovalForAll` revert, so no
+  operator can be authorised either. Covered by tests.
 - Only the token owner can initiate a transfer; only the registry (`onlyOwner`)
   can take the registry signature slot. Both are covered by tests.
 - Solidity `0.8.18` gives built-in overflow/underflow checks.

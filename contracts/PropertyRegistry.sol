@@ -38,6 +38,10 @@ contract PropertyRegistry is ERC721, Ownable {
     mapping(uint256 => Parcel) public parcels;
     mapping(uint256 => PendingTransfer) public transfers;
 
+    // True only while executeTransfer is moving a token. The transfer hook allows
+    // nothing else, so ERC-721's own transferFrom/safeTransferFrom cannot skip the gates.
+    bool private _gatedTransferInProgress;
+
     // --- Events (used by the analytics dashboard / cost tracking) ---
     event ParcelRegistered(uint256 indexed tokenId, address indexed owner, string ipfsCID);
     event TransferInitiated(uint256 indexed tokenId, address indexed seller, address indexed buyer);
@@ -106,8 +110,30 @@ contract PropertyRegistry is ERC721, Ownable {
         parcels[tokenId].ownerBiometric = presentedBiometric;
         t.active = false;
 
+        _gatedTransferInProgress = true;
         _transfer(seller, buyer, tokenId);
+        _gatedTransferInProgress = false;
         emit ParcelTransferred(tokenId, seller, buyer);
+    }
+
+    /// @dev Every ERC-721 ownership change passes through this hook. Allow minting
+    ///      (from == 0) and the gated path only; everything else reverts.
+    function _beforeTokenTransfer(address from, address to, uint256 firstTokenId, uint256 batchSize)
+        internal
+        override
+    {
+        require(from == address(0) || _gatedTransferInProgress, "Use the Two-Gate transfer");
+        super._beforeTokenTransfer(from, to, firstTokenId, batchSize);
+    }
+
+    /// @dev Approvals only exist to let an operator call transferFrom, which is closed,
+    ///      so refuse them rather than accept a grant that can never be used.
+    function approve(address, uint256) public pure override {
+        revert("Approvals disabled: use the Two-Gate transfer");
+    }
+
+    function setApprovalForAll(address, bool) public pure override {
+        revert("Approvals disabled: use the Two-Gate transfer");
     }
 
     /// @notice Read helper for the dashboard.

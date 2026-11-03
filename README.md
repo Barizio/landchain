@@ -58,7 +58,7 @@ optimizer at 200 runs. Token symbol: **NLT** (`NigerianLandTitle`).
 
 ## Tests
 
-Six functional tests in `test/PropertyRegistry.test.js` cover the happy path and,
+Ten functional tests in `test/PropertyRegistry.test.js` cover the happy path and,
 importantly, the **fraud-blocking** paths:
 
 - registers a parcel as an NFT (tokenization);
@@ -66,7 +66,11 @@ importantly, the **fraud-blocking** paths:
 - **blocks** transfer when the quorum is incomplete (Gate 1);
 - **blocks** transfer when the biometric doesn't match (Gate 2);
 - **blocks** a non-owner from initiating a transfer;
-- **blocks** a non-registry account from taking the registry signature slot.
+- **blocks** a non-registry account from taking the registry signature slot;
+- **blocks** the owner calling ERC-721 `transferFrom` and both `safeTransferFrom`
+  overloads directly, which would otherwise skip both gates;
+- **blocks** `approve` / `setApprovalForAll`, so no operator can move a title;
+- **blocks** replaying `executeTransfer` once a transfer has completed.
 
 ```bash
 npm test            # run the functional tests
